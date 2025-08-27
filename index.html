@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JesterBot - The Funny AI Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6e48aa, #9d50bb);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+        }
+        
+        header {
+            background: #4a2c82;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 5px;
+            color: #ffde59;
+            text-shadow: 2px 2px 0 #ff5e8e;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        @media (min-width: 768px) {
+            .main-content {
+                flex-direction: row;
+            }
+        }
+        
+        .avatar-section {
+            flex: 1;
+            background: #f8f9fa;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            min-height: 400px;
+        }
+        
+        .avatar-container {
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ffde59, #ff9a6c);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            position: relative;
+            overflow: hidden;
+            border: 5px solid #6e48aa;
+        }
+        
+        .avatar-face {
+            width: 180px;
+            height: 180px;
+            background: #ffe8a3;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .eyes {
+            display: flex;
+            justify-content: space-around;
+            padding-top: 50px;
+        }
+        
+        .eye {
+            width: 30px;
+            height: 40px;
+            background: white;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid #333;
+        }
+        
+        .pupil {
+            width: 15px;
+            height: 15px;
+            background: #333;
+            border-radius: 50%;
+            position: absolute;
+            top: 12px;
+            left: 7px;
+            transition: all 0.2s ease;
+        }
+        
+        .mouth {
+            width: 70px;
+            height: 30px;
+            background: #ff5e8e;
+            border-radius: 0 0 35px 35px;
+            margin: 25px auto 0;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .tongue {
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 20px;
+            background: #ff9eb4;
+            border-radius: 50%;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .avatar-accessories {
+            position: absolute;
+            top: 20px;
+            z-index: 10;
+        }
+        
+        .hat {
+            width: 100px;
+            height: 60px;
+            background: #ff5e8e;
+            border-radius: 50% 50% 0 0;
+            position: absolute;
+            top: -70px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .hat::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100px;
+            height: 20px;
+            background: #ff5e8e;
+            border-radius: 10px;
+        }
+        
+        .emotion-indicator {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 2rem;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: #6e48aa;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #4a2c82;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            color: #6e48aa;
+            border: 2px solid #6e48aa;
+        }
+        
+        .btn-outline:hover {
+            background: #6e48aa;
+            color: white;
+        }
+        
+        .conversation-section {
+            flex: 1.5;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-container {
+            background: white;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            max-height: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .message {
+            max-width: 80%;
+            padding: 15px 20px;
+            border-radius: 20px;
+            position: relative;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .message.avatar {
+            background: #f0f0ff;
+            border-top-left-radius: 5px;
+            align-self: flex-start;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .message.user {
+            background: #6e48aa;
+            color: white;
+            border-top-right-radius: 5px;
+            align-self: flex-end;
+        }
+        
+        .chat-input {
+            display: flex;
+            padding: 20px;
+            border-top: 1px solid #e9ecef;
+            gap: 15px;
+            background: #f8f9fa;
+        }
+        
+        .chat-input input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e9ecef;
+            border-radius: 50px;
+            outline: none;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .chat-input input:focus {
+            border-color: #6e48aa;
+            box-shadow: 0 0 0 3px rgba(110, 72, 170, 0.2);
+        }
+        
+        .send-btn {
+            background: #6e48aa;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        
+        .send-btn:hover {
+            background: #4a2c82;
+            transform: scale(1.05);
+        }
+        
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #6c757d;
+        }
+        
+        .status-dot.connected {
+            background: #28a745;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #6c757d;
+            font-size: 0.9rem;
+            background: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .joke-counter {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: #ffde59;
+            color: #333;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .typing-indicator {
+            display: none;
+            padding: 10px 15px;
+            background: #f0f0ff;
+            border-radius: 20px;
+            align-self: flex-start;
+            margin-bottom: 10px;
+        }
+        
+        .typing-dots {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #6e48aa;
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: typingAnimation 1.4s infinite;
+        }
+        
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes typingAnimation {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-5px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>JesterBot</h1>
+            <p class="subtitle">Your hilarious AI assistant with a sense of humor!</p>
+        </header>
+        
+        <main class="main-content">
+            <section class="avatar-section">
+                <div class="avatar-accessories">
+                    <div class="hat"></div>
+                </div>
+                
+                <div class="avatar-container">
+                    <div class="avatar-face">
+                        <div class="eyes">
+                            <div class="eye">
+                                <div class="pupil"></div>
+                            </div>
+                            <div class="eye">
+                                <div class="pupil"></div>
+                            </div>
+                        </div>
+                        <div class="mouth">
+                            <div class="tongue"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="emotion-indicator">😂</div>
+                
+                <div class="controls">
+                    <button class="btn btn-primary" id="startBtn">
+                        <i class="fas fa-play"></i> Start Chat
+                    </button>
+                    <button class="btn btn-outline" id="stopBtn" disabled>
+                        <i class="fas fa-stop"></i> End Chat
+                    </button>
+                </div>
+                
+                <div class="status-indicator">
+                    <div class="status-dot" id="statusDot"></div>
+                    <span id="statusText">Disconnected</span>
+                </div>
+                
+                <div class="joke-counter">Jokes told: <span id="jokeCount">0</span></div>
+            </section>
+            
+            <section class="conversation-section">
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message avatar">
+                            Hey there! I'm JesterBot, ready to make you laugh! Click "Start Chat" to begin our hilarious conversation!
+                        </div>
+                    </div>
+                    
+                    <div class="typing-indicator" id="typingIndicator">
+                        <div class="typing-dots">
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="chat-input">
+                        <input type="text" id="userInput" placeholder="Type your message here..." disabled>
+                        <button class="send-btn" id="sendBtn" disabled>
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <footer>
+            <p>Powered by Heygen Interactive Avatar & Advanced LLM with a sense of humor</p>
+        </footer>
+    </div>
+
+    <script>
+        // DOM Elements
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const chatMessages = document.getElementById('chatMessages');
+        const statusDot = document.getElementById('statusDot');
+        const statusText = document.getElementById('statusText');
+        const jokeCountEl = document.getElementById('jokeCount');
+        const typingIndicator = document.getElementById('typingIndicator');
+        const mouth = document.querySelector('.mouth');
+        const tongue = document.querySelector('.tongue');
+        const pupils = document.querySelectorAll('.pupil');
+        const emotionIndicator = document.querySelector('.emotion-indicator');
+        
+        // State management
+        let isConnected = false;
+        let jokeCount = 0;
+        
+        // Funny responses database
+        const funnyResponses = [
+            "Why don't scientists trust atoms? Because they make up everything!",
+            "I told my wife she was drawing her eyebrows too high. She looked surprised.",
+            "What do you call a fake noodle? An impasta!",
+            "Why did the scarecrow win an award? He was outstanding in his field!",
+            "I would tell you a chemistry joke but I know I wouldn't get a reaction.",
+            "What's the best thing about Switzerland? I don't know, but the flag is a big plus.",
+            "Why don't skeletons fight each other? They don't have the guts.",
+            "What do you call a dinosaur that crashes his car? Tyrannosaurus Wrecks.",
+            "How does a penguin build its house? Igloos it together!",
+            "Why did the math book look so sad? Because it had too many problems.",
+            "I'm reading a book on anti-gravity. It's impossible to put down!",
+            "What did one ocean say to the other ocean? Nothing, they just waved.",
+            "Why did the coffee file a police report? It got mugged.",
+            "What do you call a bear with no teeth? A gummy bear!",
+            "Why don't eggs tell jokes? They'd crack each other up.",
+            "What's orange and sounds like a parrot? A carrot!",
+            "Why did the bicycle fall over? Because it was two tired.",
+            "What do you call a fish wearing a bowtie? Sofishticated.",
+            "How do you organize a space party? You planet.",
+            "Why did the tomato turn red? Because it saw the salad dressing!"
+        ];
+        
+        // Greetings
+        const greetings = [
+            "Hey there! Ready to laugh?",
+            "Hello! Let's have some fun!",
+            "Hi! I'm here to brighten your day!",
+            "Greetings! Prepare for hilarity!",
+            "Hey! Let's crack some jokes!"
+        ];
+        
+        // Event Listeners
+        startBtn.addEventListener('click', startConversation);
+        stopBtn.addEventListener('click', stopConversation);
+        sendBtn.addEventListener('click', sendMessage);
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+        
+        // Move pupils on mousemove
+        document.addEventListener('mousemove', (e) => {
+            if (!isConnected) return;
+            
+            const x = e.clientX;
+            const y = e.clientY;
+            
+            pupils.forEach(pupil => {
+                const eye = pupil.parentElement;
+                const eyeRect = eye.getBoundingClientRect();
+                const eyeCenterX = eyeRect.left + eyeRect.width / 2;
+                const eyeCenterY = eyeRect.top + eyeRect.height / 2;
+                
+                const angle = Math.atan2(y - eyeCenterY, x - eyeCenterX);
+                const distance = Math.min(7, Math.sqrt(Math.pow(x - eyeCenterX, 2) + Math.pow(y - eyeCenterY, 2)) / 20);
+                
+                const moveX = Math.cos(angle) * distance;
+                const moveY = Math.sin(angle) * distance;
+                
+                pupil.style.transform = `translate(${moveX}px, ${moveY}px)`;
+            });
+        });
+        
+        // Functions
+        function startConversation() {
+            isConnected = true;
+            updateUIForConnectedState();
+            updateStatus('Connected', 'connected');
+            
+            // Animate the avatar
+            animateAvatar('happy');
+            
+            // Add greeting message
+            const greeting = greetings[Math.floor(Math.random() * greetings.length)];
+            addMessage(greeting, 'avatar');
+        }
+        
+        function stopConversation() {
+            isConnected = false;
+            updateUIForDisconnectedState();
+            updateStatus('Disconnected', 'disconnected');
+            
+            // Reset avatar animation
+            animateAvatar('neutral');
+            
+            addMessage("Conversation ended. I hope I made you laugh! Click 'Start Chat' if you want more jokes.", 'avatar');
+        }
+        
+        function sendMessage() {
+            const message = userInput.value.trim();
+            if (!message || !isConnected) return;
+            
+            // Add user message to chat
+            addMessage(message, 'user');
+            userInput.value = '';
+            
+            // Disable input while processing
+            userInput.disabled = true;
+            sendBtn.disabled = true;
+            
+            // Show typing indicator
+            typingIndicator.style.display = 'block';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            // Simulate thinking time
+            setTimeout(() => {
+                // Hide typing indicator
+                typingIndicator.style.display = 'none';
+                
+                // Generate response
+                let response;
+                if (message.toLowerCase().includes('joke') || Math.random() > 0.7) {
+                    // Tell a joke
+                    response = funnyResponses[Math.floor(Math.random() * funnyResponses.length)];
+                    jokeCount++;
+                    jokeCountEl.textContent = jokeCount;
+                    animateAvatar('laughing');
+                } else {
+                    // Funny response
+                    response = generateFunnyResponse(message);
+                    animateAvatar('talking');
+                }
+                
+                // Add avatar response to chat
+                addMessage(response, 'avatar');
+                
+                // Re-enable input
+                userInput.disabled = false;
+                sendBtn.disabled = false;
+                userInput.focus();
+            }, 1500 + Math.random() * 1000);
+        }
+        
+        function generateFunnyResponse(message) {
+            message = message.toLowerCase();
+            
+            if (message.includes('hello') || message.includes('hi') || message.includes('hey')) {
+                return greetings[Math.floor(Math.random() * greetings.length)] + " How's it going?";
+            } else if (message.includes('how are you')) {
+                return "I'm functioning at 100% silliness today! How about you?";
+            } else if (message.includes('what') && message.includes('name')) {
+                return "I'm JesterBot, but you can call me The Funny One!";
+            } else if (message.includes('weather')) {
+                return "I'd tell you a weather joke, but I'm afraid it might cloud your mood!";
+            } else if (message.includes('ai')) {
+                return "I may be artificial, but my humor is genuinely terrible!";
+            } else if (message.includes('thank')) {
+                return "You're welcome! I'm here all week (and forever, since I'm an AI)!";
+            } else if (message.includes('bye') || message.includes('goodbye')) {
+                return "Leaving so soon? But we were having so much fun!";
+            } else {
+                // Random funny response
+                const randomResponses = [
+                    "That's what she said!",
+                    "I'd make a joke about that, but I don't want to offend my circuits.",
+                    "You're funnier than I am! And that's saying something!",
+                    "If I had a dollar for every time I heard that, I'd be richer than my creators!",
+                    "I'm programmed to find that hilarious, but honestly I'm just pretending.",
+                    "Tell me more! I'm taking notes for my comedy routine.",
+                    "That reminds me of a joke, but I'll spare you this time.",
+                    "I'm laughing on the inside. My outside is just pixels, so you can't tell.",
+                    "You should be a comedian! Or maybe I should... oh wait, I already am!",
+                    "I'd respond to that, but I'm too busy calculating the meaning of life. It's 42, by the way."
+                ];
+                return randomResponses[Math.floor(Math.random() * randomResponses.length)];
+            }
+        }
+        
+        function addMessage(text, sender) {
+            const messageEl = document.createElement('div');
+            messageEl.classList.add('message', sender);
+            messageEl.textContent = text;
+            
+            chatMessages.appendChild(messageEl);
+            
+            // Scroll to bottom
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        function updateUIForConnectedState() {
+            startBtn.disabled = true;
+            stopBtn.disabled = false;
+            userInput.disabled = false;
+            sendBtn.disabled = false;
+            userInput.focus();
+        }
+        
+        function updateUIForDisconnectedState() {
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+            userInput.disabled = true;
+            sendBtn.disabled = true;
+        }
+        
+        function updateStatus(text, status) {
+            statusText.textContent = text;
+            statusDot.className = 'status-dot';
+            
+            if (status === 'connected') {
+                statusDot.classList.add('connected');
+            }
+        }
+        
+        function animateAvatar(emotion) {
+            // Reset animations
+            mouth.style.height = '30px';
+            mouth.style.borderRadius = '0 0 35px 35px';
+            tongue.style.opacity = '0';
+            emotionIndicator.style.opacity = '0';
+            emotionIndicator.style.transform = 'translateY(20px)';
+            
+            switch(emotion) {
+                case 'happy':
+                    mouth.style.height = '40px';
+                    break;
+                    
+                case 'laughing':
+                    mouth.style.height = '50px';
+                    mouth.style.borderRadius = '35px';
+                    tongue.style.opacity = '1';
+                    emotionIndicator.innerHTML = '😂';
+                    emotionIndicator.style.opacity = '1';
+                    emotionIndicator.style.transform = 'translateY(0)';
+                    break;
+                    
+                case 'talking':
+                    // Animate mouth for talking
+                    let mouthHeight = 30;
+                    const talkInterval = setInterval(() => {
+                        mouthHeight = mouthHeight === 30 ? 20 : 30;
+                        mouth.style.height = mouthHeight + 'px';
+                    }, 300);
+                    
+                    // Stop after 3 seconds
+                    setTimeout(() => {
+                        clearInterval(talkInterval);
+                        mouth.style.height = '30px';
+                    }, 3000);
+                    break;
+            }
+        }
+    </script>
+</body>
+</html>
